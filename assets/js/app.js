@@ -2,6 +2,9 @@ const todoForm = document.getElementById('todoForm')
 const todoItemControl = document.getElementById('todoItemControl')
 const todosContainer = document.getElementById('todosContainer')
 const iscompletedControl = document.getElementById('iscompletedControl')
+const addTodoBtn = document.getElementById('addTodoBtn')
+const updateTodoBtn = document.getElementById('updateTodoBtn')
+const addTaskTitle = document.getElementById('addTaskTitle')
 
 let todosArr = []
 
@@ -120,5 +123,56 @@ function onDelete(ele){
     // })
  //}
 ////////////////////////////////////////////////////////////////
-todoForm.addEventListener('submit', onTodoAdd)
 
+//Edit Update//////////////////////
+
+function onEdit(ele){
+    let Edit_Id = ele.closest('li').id;
+    localStorage.setItem('Edit_Id', Edit_Id) //saving id for update
+    let Edit_Obj = todosArr.find(t => t.todoId === Edit_Id) //we are using find because it returns object & find methods stops once id match and object get // filter can be used but it iterates whole array
+    todoItemControl.value = Edit_Obj.todoItem;
+    iscompletedControl.value = Edit_Obj.isCompleted ? 'yes' : 'no';
+    addTodoBtn.classList.add('d-none')
+    updateTodoBtn.classList.remove('d-none')
+    addTaskTitle.innerText = 'Edit Item'
+}
+
+function onTodoUpdate(){
+    //updated id from local storage saved on edited obj
+    let Updated_Id = localStorage.getItem('Edit_Id')
+    //updated object from form control {todoItem, iscomp, todoId}
+
+    let Updated_Obj = {
+        todoItem :  todoItemControl.value,
+        isCompleted : iscompletedControl.value == "yes" ? true : false,
+        todoId  : Updated_Id
+    }
+console.log(Updated_Obj)
+
+let getIndex = todosArr.findIndex(t =>{
+    return t.todoId === Updated_Id
+})
+
+todosArr[getIndex] = Updated_Obj;
+localStorage.setItem('todosArr', JSON.stringify(todosArr))
+todoForm.reset();
+updateTodoBtn.classList.add('d-none');
+addTodoBtn.classList.remove('d-none');
+addTaskTitle.innerText = 'Add a Task';
+
+let li = document.getElementById(Updated_Id)
+li.className = 'list-group-item d-flex justify-content-between';
+li.firstElementChild.innerHTML = `
+            ${Updated_Obj.todoItem}
+                        `
+
+                  Swal.fire({
+                    title : `The todo Item with id ${Updated_Id} is updated`,
+                    icon : 'success',
+                    timer : 3000
+                  })      
+                    }
+
+
+todoForm.addEventListener('submit', onTodoAdd)
+updateTodoBtn.addEventListener('click', onTodoUpdate)
