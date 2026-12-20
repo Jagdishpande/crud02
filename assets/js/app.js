@@ -20,7 +20,7 @@ if(localStorage.getItem('todosArr')){
 console.log(todosArr)
 
 
-// Create // first time
+// 1) Read // first step//////////////////////////////////////////////////////////////////////
 function createList(arr) {
     let result = '';
     arr.forEach((ele =>{
@@ -38,9 +38,9 @@ function createList(arr) {
     todosContainer.innerHTML = result
 }
 createList(todosArr)
+//////////////////////////////////////////////////////////////////////////////////////////////
 
-
-// Add new todo // second time
+// 2)Cread Add new todo // second step ///////////////////////////////////////////////////////
 function onTodoAdd(eve){
     eve.preventDefault();
     let  todoObj = {
@@ -75,5 +75,50 @@ function onTodoAdd(eve){
         timer : 3000
     })
 }
+/////////////////////////////////////////////////////////////////////////////////////////////
 
+//3)Delete / Remove // third step 
+function onDelete(ele){
+ let Remove_Id = ele.closest('li').id;
+ Swal.fire({
+  title: `Do you want to remove the todo with id ${Remove_Id}`,
+  showDenyButton: true,
+  showCancelButton: false,
+  confirmButtonText: "Confirm",
+  denyButtonText: `Don't remove`
+}).then((result)=>{
+    console.log(result)
+    if(result.isConfirmed){
+    let removeIndex = todosArr.findIndex(t => t.todoId == Remove_Id)
+    todosArr.splice(removeIndex, 1);
+    localStorage.setItem('todosArr', JSON.stringify(todosArr));
+    ele.closest('li').remove()
+
+    Swal.fire({
+        title : `The blog with Id no ${Remove_Id} is removed successfully`,
+        icon : 'success',
+        timer : 3000
+    })
+    }
+})
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////
+//The below code is working fine and above code we are doing with confirm box from sweet-alert
+//function onDelete(ele){
+    // let Remove_Id = ele.closest('li').id
+    // let removeIndex = todosArr.findIndex(t => t.todoId == Remove_Id)
+    // todosArr.splice(removeIndex, 1);
+    // localStorage.setItem('todosArr', JSON.stringify(todosArr));
+    // ele.closest('li').remove()
+
+    // Swal.fire({
+    //     title : `The blog with Id no ${Remove_Id} is removed successfully`,
+    //     icon : 'success',
+    //     timer : 3000
+    // })
+ //}
+////////////////////////////////////////////////////////////////
 todoForm.addEventListener('submit', onTodoAdd)
+
